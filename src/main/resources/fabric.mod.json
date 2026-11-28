@@ -1,9 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "figura_sound_control",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "name": "Figura Sound Control",
   "description": "Separate volume controls for your own and other NoFigura avatars.",
+  "icon": "assets/figura_sound_control/textures/gui/logo.png",
   "environment": "client",
   "entrypoints": {
     "modmenu": ["dev.figurasoundcontrol.SoundControlModMenu"]
