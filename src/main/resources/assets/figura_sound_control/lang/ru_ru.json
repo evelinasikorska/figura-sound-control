@@ -1,0 +1,10 @@
+{
+  "figura_sound_control.welcome": "Эти настройки можно изменить в Mod Menu.",
+  "figura_sound_control.others.audible": "Чужие аватары: звук включён",
+  "figura_sound_control.others.muted": "Чужие аватары: звук выключен",
+  "figura_sound_control.others.volume": "Громкость чужих аватаров: %s%%",
+  "figura_sound_control.own.audible": "Мой аватар: звук включён",
+  "figura_sound_control.own.muted": "Мой аватар: звук выключен",
+  "figura_sound_control.own.volume": "Громкость моего аватара: %s%%",
+  "modmenu.descriptionTranslation.figura_sound_control": "Отдельное управление громкостью своего и чужих аватаров NoFigura."
+}

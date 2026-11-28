@@ -1,0 +1,10 @@
+{
+  "figura_sound_control.welcome": "You can change these settings later in Mod Menu.",
+  "figura_sound_control.others.audible": "Other avatars: On",
+  "figura_sound_control.others.muted": "Other avatars: Muted",
+  "figura_sound_control.others.volume": "Other avatars' volume: %s%%",
+  "figura_sound_control.own.audible": "My avatar: On",
+  "figura_sound_control.own.muted": "My avatar: Muted",
+  "figura_sound_control.own.volume": "My avatar's volume: %s%%",
+  "modmenu.descriptionTranslation.figura_sound_control": "Separate volume controls for your own and other NoFigura avatars."
+}

@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "dev.figurasoundcontrol.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["LuaSoundMixin", "ChannelMixin", "MinecraftMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
