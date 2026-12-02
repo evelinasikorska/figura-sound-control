@@ -6,7 +6,7 @@ Mute or adjust the volume of your own and other NoFigura avatars independently.
 
 ## Install
 
-Put the JAR in your client’s `mods` folder. You need Minecraft Java 26.3, Java 25, Fabric Loader 0.20.1 or later, NoFigura 0.1.6.13 (build `2139b1b6`), Mod Menu 21.0.0 or later, and Fabric API.
+Put the JAR in your client’s `mods` folder, replacing any previous Figura Sound Control JAR. You need Minecraft Java 26.3, Java 25, Fabric Loader 0.20.1 or later, NoFigura 0.1.6.14 (build `86f7203f`), Mod Menu 21.0.0 or later, and Fabric API.
 
 The settings open the first time you reach the main menu. To change them later, open **Mod Menu → Figura Sound Control → Settings**.
 

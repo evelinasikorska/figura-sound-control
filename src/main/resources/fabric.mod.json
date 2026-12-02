@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "figura_sound_control",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "name": "Figura Sound Control",
   "description": "Separate volume controls for your own and other NoFigura avatars.",
   "icon": "assets/figura_sound_control/textures/gui/logo.png",
@@ -14,7 +14,7 @@
     "java": ">=25",
     "minecraft": "26.3",
     "fabricloader": ">=0.20.1",
-    "figura": "=0.1.6.13+26.3-2139b1b6",
+    "figura": "=0.1.6.14+26.3-86f7203f",
     "modmenu": ">=21.0.0"
   }
 }

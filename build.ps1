@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 $mods = Join-Path $PrismRoot "instances/$Instance/minecraft/mods"
 $libraries = Join-Path $PrismRoot 'libraries'
 $dependencies = @(
-    (Join-Path $mods 'nofigura-0.1.6.13+26.3-fabric-mc.jar')
+    (Join-Path $mods 'nofigura-0.1.6.14+26.3-fabric-mc.jar')
     (Join-Path $mods 'modmenu-21.0.0.jar')
     (Join-Path $libraries 'com/mojang/minecraft/26.3/minecraft-26.3-client.jar')
     (Join-Path $libraries 'net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar')
