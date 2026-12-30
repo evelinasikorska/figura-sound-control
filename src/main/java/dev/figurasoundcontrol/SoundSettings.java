@@ -10,16 +10,22 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
-public record SoundSettings(boolean othersMuted, int othersVolume, boolean ownMuted, int ownVolume, boolean welcomed) {
+/** Immutable snapshots, published on the client thread and read on the sound thread. */
+public record SoundSettings(boolean othersMuted, int othersVolume, boolean ownMuted, int ownVolume,
+                            boolean welcomed, boolean favoritesOnly, boolean showIcons, Map<UUID, PlayerMix> players) {
     private static final System.Logger LOGGER = System.getLogger("Figura Sound Control");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("figura-sound-control.json");
-    private static final SoundSettings DEFAULTS = new SoundSettings(false, 100, false, 100, false);
+    private static final SoundSettings DEFAULTS = new SoundSettings(false, 100, false, 100, false, false, true, Map.of());
     private static volatile SoundSettings current = load();
     private static SoundSettings saved = current;
 
     public SoundSettings {
+        players = Map.copyOf(players);
         othersVolume = Math.clamp(othersVolume, 0, 100);
         ownVolume = Math.clamp(ownVolume, 0, 100);
     }
@@ -28,38 +34,64 @@ public record SoundSettings(boolean othersMuted, int othersVolume, boolean ownMu
         return current;
     }
 
-    public float gain(boolean ownAvatar) {
+    public PlayerMix player(UUID id) {
+        return id == null ? PlayerMix.DEFAULT : players.getOrDefault(id, PlayerMix.DEFAULT);
+    }
+
+    public float gain(boolean ownAvatar, UUID id) {
         if (ownAvatar) {
             return ownMuted ? 0 : ownVolume / 100.0f;
         }
-        return othersMuted ? 0 : othersVolume / 100.0f;
+        PlayerMix mix = player(id);
+        if (othersMuted && !(favoritesOnly && mix.favorite())) return 0;
+        return mix.muted() ? 0 : mix.level(othersVolume) / 100.0f;
+    }
+
+    public static void put(UUID id, PlayerMix mix) {
+        SoundSettings s = current;
+        if (s.player(id).equals(mix)) return;
+        var players = new HashMap<>(s.players);
+        if (mix.equals(PlayerMix.DEFAULT)) players.remove(id);
+        else players.put(id, mix);
+        current = new SoundSettings(s.othersMuted, s.othersVolume, s.ownMuted, s.ownVolume,
+                s.welcomed, s.favoritesOnly, s.showIcons, players);
+        if (s.gain(false, id) != current.gain(false, id)) AudioMix.refresh();
+    }
+
+    public static void toggleIcons() {
+        SoundSettings s = current;
+        current = new SoundSettings(s.othersMuted, s.othersVolume, s.ownMuted, s.ownVolume,
+                s.welcomed, s.favoritesOnly, !s.showIcons, s.players);
+    }
+
+    public static void toggleFavoritesMode() {
+        SoundSettings s = current;
+        update(new SoundSettings(s.othersMuted, s.othersVolume, s.ownMuted, s.ownVolume,
+                s.welcomed, !s.favoritesOnly, s.showIcons, s.players));
     }
 
     public static void setMuted(boolean ownAvatar, boolean muted) {
-        SoundSettings before = current;
-        update(ownAvatar
-                ? new SoundSettings(before.othersMuted, before.othersVolume, muted, before.ownVolume, before.welcomed)
-                : new SoundSettings(muted, before.othersVolume, before.ownMuted, before.ownVolume, before.welcomed));
+        SoundSettings s = current;
+        update(new SoundSettings(ownAvatar ? s.othersMuted : muted, s.othersVolume,
+                ownAvatar ? muted : s.ownMuted, s.ownVolume, s.welcomed, s.favoritesOnly, s.showIcons, s.players));
     }
 
     public static void setVolume(boolean ownAvatar, int volume) {
-        SoundSettings before = current;
-        update(ownAvatar
-                ? new SoundSettings(before.othersMuted, before.othersVolume, before.ownMuted, volume, before.welcomed)
-                : new SoundSettings(before.othersMuted, volume, before.ownMuted, before.ownVolume, before.welcomed));
+        SoundSettings s = current;
+        update(new SoundSettings(s.othersMuted, ownAvatar ? s.othersVolume : volume,
+                s.ownMuted, ownAvatar ? volume : s.ownVolume, s.welcomed, s.favoritesOnly, s.showIcons, s.players));
     }
 
     public static void acknowledgeWelcome() {
-        SoundSettings before = current;
-        current = new SoundSettings(before.othersMuted, before.othersVolume, before.ownMuted, before.ownVolume, true);
+        SoundSettings s = current;
+        current = new SoundSettings(s.othersMuted, s.othersVolume, s.ownMuted, s.ownVolume,
+                true, s.favoritesOnly, s.showIcons, s.players);
     }
 
     private static void update(SoundSettings after) {
-        SoundSettings before = current;
+        if (current.equals(after)) return;
         current = after;
-        if (before.gain(true) != after.gain(true) || before.gain(false) != after.gain(false)) {
-            AudioMix.refresh();
-        }
+        AudioMix.refresh();
     }
 
     public static void save() {
@@ -94,12 +126,27 @@ public record SoundSettings(boolean othersMuted, int othersVolume, boolean ownMu
 
         try (var reader = Files.newBufferedReader(FILE)) {
             JsonObject json = GSON.fromJson(reader, JsonObject.class);
+            if (json == null) return DEFAULTS;
+            Map<UUID, PlayerMix> players = new HashMap<>();
+            if (json.has("players") && json.get("players").isJsonObject()) {
+                json.getAsJsonObject("players").entrySet().forEach(entry -> {
+                    try {
+                        UUID id = UUID.fromString(entry.getKey());
+                        PlayerMix mix = GSON.fromJson(entry.getValue(), PlayerMix.class);
+                        if (mix != null && !mix.equals(PlayerMix.DEFAULT)) players.put(id, mix);
+                    } catch (RuntimeException malformed) {
+                        LOGGER.log(System.Logger.Level.WARNING, "Skipped invalid player setting: " + entry.getKey());
+                    }
+                });
+            }
             return new SoundSettings(
                     readBoolean(json, "othersMuted"),
                     readVolume(json, "othersVolume"),
                     readBoolean(json, "ownMuted"),
                     readVolume(json, "ownVolume"),
-                    readBoolean(json, "welcomed"));
+                    readBoolean(json, "welcomed"),
+                    readBoolean(json, "favoritesOnly"),
+                    !json.has("showIcons") || readBoolean(json, "showIcons"), players);
         } catch (IOException | RuntimeException exception) {
             LOGGER.log(System.Logger.Level.WARNING, "Could not read " + FILE + "; using defaults", exception);
             return DEFAULTS;

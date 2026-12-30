@@ -3,6 +3,7 @@ package dev.figurasoundcontrol.mixin;
 import com.mojang.blaze3d.audio.Channel;
 import dev.figurasoundcontrol.AudioMix.AvatarChannel;
 import dev.figurasoundcontrol.SoundSettings;
+import java.util.UUID;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -15,10 +16,12 @@ abstract class ChannelMixin implements AvatarChannel {
 
     @Unique private boolean fsc$avatarChannel;
     @Unique private boolean fsc$ownAvatar;
+    @Unique private UUID fsc$owner;
     @Unique private float fsc$baseVolume = 1.0f;
 
     @Override
-    public void fsc$tag(boolean ownAvatar) {
+    public void fsc$tag(boolean ownAvatar, UUID owner) {
+        fsc$owner = owner;
         fsc$ownAvatar = ownAvatar;
         fsc$avatarChannel = true;
     }
@@ -36,6 +39,6 @@ abstract class ChannelMixin implements AvatarChannel {
             return volume;
         }
         fsc$baseVolume = volume;
-        return volume * SoundSettings.current().gain(fsc$ownAvatar);
+        return volume * SoundSettings.current().gain(fsc$ownAvatar, fsc$owner);
     }
 }

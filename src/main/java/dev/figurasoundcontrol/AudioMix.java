@@ -5,6 +5,7 @@ import net.minecraft.client.sounds.ChannelAccess.ChannelHandle;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.WeakHashMap;
 
 public final class AudioMix {
@@ -13,13 +14,13 @@ public final class AudioMix {
     private AudioMix() {}
 
     public interface AvatarChannel {
-        void fsc$tag(boolean ownAvatar);
+        void fsc$tag(boolean ownAvatar, UUID owner);
         void fsc$refreshVolume();
     }
 
-    public static synchronized void register(ChannelHandle handle, boolean ownAvatar) {
+    public static synchronized void register(ChannelHandle handle, boolean ownAvatar, UUID owner) {
         // The tag is queued before LuaSound submits its initial gain and starts playback.
-        handle.execute(channel -> ((AvatarChannel) channel).fsc$tag(ownAvatar));
+        handle.execute(channel -> ((AvatarChannel) channel).fsc$tag(ownAvatar, owner));
         HANDLES.add(handle);
     }
 

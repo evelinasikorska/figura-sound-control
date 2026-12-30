@@ -28,8 +28,11 @@ public final class SoundControlScreen extends Screen {
         int y = headerTop() + headerHeight();
         addGroup(x, y, widgetWidth, false);
         addGroup(x, y + 48, widgetWidth, true);
+        addRenderableWidget(Button.builder(Component.translatable(KEY + "advanced"),
+                button -> minecraft.gui.setScreen(new PlayersScreen(this, null)))
+                .bounds(x, y + 100, widgetWidth - 80, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose())
-                .bounds((width - 120) / 2, y + 100, 120, 20).build());
+                .bounds(x + widgetWidth - 76, y + 100, 76, 20).build());
     }
 
     private int headerTop() {
@@ -54,6 +57,9 @@ public final class SoundControlScreen extends Screen {
     }
 
     private static Component toggleLabel(boolean ownAvatar) {
+        if (!ownAvatar && muted(false) && SoundSettings.current().favoritesOnly()) {
+            return Component.translatable(KEY + "others.favorites");
+        }
         String prefix = ownAvatar ? "own." : "others.";
         return Component.translatable(KEY + prefix + (muted(ownAvatar) ? "muted" : "audible"));
     }

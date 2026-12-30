@@ -1,6 +1,7 @@
 package dev.figurasoundcontrol.mixin;
 
 import dev.figurasoundcontrol.SoundControlScreen;
+import dev.figurasoundcontrol.SoundControlClient;
 import dev.figurasoundcontrol.SoundSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -14,6 +15,7 @@ abstract class MinecraftMixin {
     @Inject(method = "tick", at = @At("TAIL"))
     private void openWelcomeAtMainMenu(CallbackInfo info) {
         Minecraft client = (Minecraft) (Object) this;
+        SoundControlClient.tick(client);
         if (!SoundSettings.current().welcomed() && client.gui.overlay() == null
                 && client.gui.screen() instanceof TitleScreen title) {
             client.gui.setScreen(new SoundControlScreen(title, true));

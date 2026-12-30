@@ -1,6 +1,6 @@
 # Figura Sound Control
 
-Mute or adjust the volume of your own and other NoFigura avatars independently.
+Control the sound of your own NoFigura avatar, all other avatars, or individual players. Changes are local to your client.
 
 [Download the JAR](https://github.com/evelinasikorska/figura-sound-control/releases/latest)
 
@@ -10,12 +10,18 @@ Put the JAR in your client’s `mods` folder, replacing any previous Figura Soun
 
 The settings open the first time you reach the main menu. To change them later, open **Mod Menu → Figura Sound Control → Settings**.
 
-## Features
+## Player controls in 1.1.0
 
-- Separate mute switches and 0–100% volume sliders for your avatar and other avatars.
-- Applies to custom audio and vanilla sounds played through NoFigura’s Lua API.
-- Changes take effect immediately and stay saved between sessions.
-- English and Russian interface. Client-side only.
+- Aim at a player and tap **Y** to mute or unmute their Figura sounds. Hold for 400 ms to open **Advanced settings** at their row. Hold without a target for the full online list. Rebind under **Controls → Multiplayer**.
+- The binding uses the visible player hitbox without a separate range cap. Aim at the player’s body when a custom model extends beyond it. A short tap with no target does nothing.
+- Search by player name. Drag the slider for an independent 0–100% level. **Right-click** to follow the main volume again, keeping the mute and favorite settings.
+- The note button toggles mute. Dragging to zero remembers the level from before the drag. Unmuting restores that level or follows the current main volume if the player had no override.
+- Star players to add them to favorites. Choose whether the main **Other avatars** switch mutes everyone or leaves favorites audible. A personal mute always wins. The main volume slider sets the default for players without an override.
+- A quick toggle gives local chat and HUD feedback. A crossed-out blue note marks a personal mute to the left of the name. Hide these badges in **Advanced settings**.
+
+Both custom sounds and Minecraft sounds started by NoFigura’s Lua API are adjusted live, including active loops. Normal game audio and voice chat are unaffected. Your own avatar retains separate controls. The interface supports English and Russian.
+
+Settings are stored locally in `config/figura-sound-control.json`. Player choices follow UUIDs across sessions and servers. Existing global settings are retained when upgrading from 1.0.4.
 
 ## Build
 

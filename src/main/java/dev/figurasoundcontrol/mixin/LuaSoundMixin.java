@@ -19,6 +19,6 @@ abstract class LuaSoundMixin {
     @Inject(method = "play", at = @At(value = "INVOKE",
             target = "Lorg/figuramc/figura/ducks/SoundEngineAccessor;figura$addSound(Lorg/figuramc/figura/lua/api/sound/LuaSound;)V"))
     private void tagNewAvatarChannel(CallbackInfoReturnable<LuaSound> info) {
-        AudioMix.register(handle, owner.isHost);
+        AudioMix.register(handle, owner.isHost, owner.owner);
     }
 }
