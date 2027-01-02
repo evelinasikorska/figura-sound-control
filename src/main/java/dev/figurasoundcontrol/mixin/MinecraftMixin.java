@@ -24,6 +24,6 @@ abstract class MinecraftMixin {
 
     @Inject(method = "close", at = @At("HEAD"))
     private void saveOnShutdown(CallbackInfo info) {
-        SoundSettings.save();
+        SoundSettings.save().join();
     }
 }
