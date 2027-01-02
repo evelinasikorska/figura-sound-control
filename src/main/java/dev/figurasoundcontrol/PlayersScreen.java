@@ -38,6 +38,7 @@ public final class PlayersScreen extends Screen {
 
     @Override
     protected void init() {
+        SoundSettings.commitPreview();
         int w = Math.min(422, width - 24);
         int x = (width - w) / 2;
         EditBox search = addRenderableWidget(new EditBox(font, x, 25, w, 18, message("search")));
@@ -254,6 +255,7 @@ public final class PlayersScreen extends Screen {
 
             @Override
             public void onRelease(MouseButtonEvent event) {
+                SoundSettings.commitPreview();
                 beforeDrag = null;
                 super.onRelease(event);
             }
@@ -271,7 +273,8 @@ public final class PlayersScreen extends Screen {
                 PlayerMix next = origin.slide((int) Math.round(value * 100));
                 PlayerMix previous = mix();
                 if (next.equals(previous)) return;
-                SoundSettings.put(id, next);
+                if (beforeDrag != null) SoundSettings.preview(id, next);
+                else SoundSettings.put(id, next);
                 if (next.muted() != previous.muted()) showMute(next.muted());
             }
         }

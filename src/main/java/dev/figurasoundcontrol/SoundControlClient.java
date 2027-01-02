@@ -61,12 +61,12 @@ public final class SoundControlClient implements ClientModInitializer {
         if (clicked && press == null) press = new Press(mc.level, pick(mc), now());
         if (press == null) return;
         UUID target = press.target;
-        if (now() - press.started >= HOLD_MS) {
-            press = null;
-            mc.gui.setScreen(new PlayersScreen(null, target));
-        } else if (!key.isDown()) {
+        if (!key.isDown()) {
             press = null;
             if (target != null) toggle(mc, target);
+        } else if (now() - press.started >= HOLD_MS) {
+            press = null;
+            mc.gui.setScreen(new PlayersScreen(null, target));
         }
     }
 
